@@ -2300,6 +2300,12 @@ _DataSet *ReadDataSetFile(hyFile *f, char execBF, _String *theS,
     // CurrentLine = kEmptyString;
 
     ReadNextLine(f, &CurrentLine, &fState);
+    // skip ';' comment lines at the start of the file (before the first
+    // record), e.g. file-level metadata above the first FASTA '>' line;
+    // blank lines among them are already skipped by ReadNextLine
+    while (CurrentLine.nonempty() && CurrentLine.char_at(0) == ';') {
+      ReadNextLine(f, &CurrentLine, &fState);
+    }
     if (CurrentLine.empty()) {
       throw _String("Empty File Encountered By ReadDataSet.");
     } else {

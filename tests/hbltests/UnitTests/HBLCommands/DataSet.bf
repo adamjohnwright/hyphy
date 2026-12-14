@@ -20,6 +20,20 @@ function runTest () {
   DataSet 2fas = ReadDataFile (PATH_TO_CURRENT_BF  + '/../../data/2.fas');
   DataSet cd2Phylip = ReadDataFile(PATH_TO_CURRENT_BF  + '/../../data/CD2.phylip');
   
+  // ';' comment lines (and blank lines among them) before the first FASTA record are skipped
+  DataSet fas_plain = ReadDataFile (PATH_TO_CURRENT_BF  + '/../../data/2.fas');
+  DataSet fas_comments = ReadDataFile (PATH_TO_CURRENT_BF  + '/../../data/2_leading_comments.fas');
+  DataSetFilter fas_filter = CreateFilter (fas_plain, 1);
+  DataSetFilter fas_comments_filter = CreateFilter (fas_comments, 1);
+  Export (fas_string, fas_filter);
+  Export (fas_comments_string, fas_comments_filter);
+  assert (fas_comments.species == fas_plain.species && fas_comments.sites == fas_plain.sites && fas_comments_string == fas_string, "Failed to skip leading ';' comment lines in a FASTA file");
+
+  DataSet from_string_comments = ReadFromString (";~schemaVersion: '2.1'\n;~taxon:\n\n>a\nACGT\n>b\nACGA\n");
+  assert (from_string_comments.species == 2 && from_string_comments.sites == 4, "Failed to skip leading ';' comment lines in a FASTA string");
+  GetString (from_string_comments_name, from_string_comments, 0);
+  assert (from_string_comments_name == "a", "Wrong first sequence name after leading ';' comment lines");
+
   
 
   //---------------------------------------------------------------------------------------------------------
